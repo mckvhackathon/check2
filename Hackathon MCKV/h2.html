@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Request Help</title>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js"></script>
+
+<style>
+  body {
+    font-family: Arial;
+    background: #1c1c1c;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+
+  form {
+    background: rgba(255,255,255,0.1);
+    padding: 30px;
+    border-radius: 15px;
+    width: 300px;
+  }
+
+  input, select {
+    width: 100%;
+    margin: 10px 0;
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+  }
+
+  button {
+    width: 100%;
+    padding: 12px;
+    background: #ff4b5c;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: #ff1e3c;
+  }
+</style>
+</head>
+
+<body>
+
+<form id="helpForm">
+  <h2>Request Help</h2>
+
+  <input type="text" id="name" placeholder="Your Name or Anonymous" required>
+  <input type="text" id="location" placeholder="Location" required>
+
+  <select id="urgency" required>
+    <option value="">Select Urgency</option>
+    <option>High</option>
+    <option>Medium</option>
+    <option>Low</option>
+  </select>
+
+  <select id="helpType" required>
+   
+    <option>Food</option>
+    <option>Medicine</option>
+    <option>Rescue</option>
+    <option>Shelter</option>
+  </select>
+
+  <button type="submit">Submit</button>
+</form>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "YOUR_KEY",
+    authDomain: "YOUR_DOMAIN",
+    projectId: "YOUR_PROJECT_ID",
+  };
+
+  const app = firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+
+  document.getElementById("helpForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const name = document.getElementById("name").value || "Anonymous";
+    const location = document.getElementById("location").value;
+    const urgency = document.getElementById("urgency").value;
+    const helpType = document.getElementById("helpType").value;
+
+    if (!location || !urgency || !helpType) {
+      alert("Please fill all fields!");
+      return;
+    }
+
+    const docRef = await db.collection("requests").add({
+      name,
+      location,
+      urgency,
+      helpType,
+      status: "Pending",
+      timestamp: new Date()
+    });
+
+    // Redirect to status page
+    window.location.href = "status.html?id=" + docRef.id;
+  });
+</script>
+
+</body>
+</html>
